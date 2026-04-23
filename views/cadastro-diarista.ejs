@@ -1,0 +1,53 @@
+<%- include("partials/header") %>
+
+<section class="form-card large">
+  <span class="eyebrow">Área da diarista</span>
+  <h1>Cadastro profissional</h1>
+  <p class="lead">
+    Monte seu perfil com foto, bairros atendidos e valor da diária. O admin aprova o
+    cadastro antes da publicação.
+  </p>
+
+  <form method="post" action="/cadastro/diarista" class="form-grid two-columns">
+    <label>
+      Nome completo
+      <input type="text" name="name" required />
+    </label>
+    <label>
+      Telefone
+      <input type="tel" name="phone" required />
+    </label>
+    <label>
+      Cidade
+      <input type="text" name="city" value="Suzano" required />
+    </label>
+    <label>
+      Valor da diária
+      <input type="number" name="price" min="100" step="10" required />
+    </label>
+    <label class="full-width">
+      Bairros atendidos
+      <input
+        type="text"
+        name="neighborhoods"
+        placeholder="Ex.: Centro, Vila Amorim, Palmeiras"
+        required
+      />
+    </label>
+    <label class="full-width">
+      URL da foto
+      <input
+        type="url"
+        name="photo"
+        placeholder="https://..."
+      />
+    </label>
+    <label class="full-width">
+      Sobre você
+      <textarea name="about" rows="4" required></textarea>
+    </label>
+    <button class="button button-primary full-width" type="submit">Enviar cadastro</button>
+  </form>
+</section>
+
+<%- include("partials/footer") %>

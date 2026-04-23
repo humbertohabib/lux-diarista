@@ -1,0 +1,108 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow">Marketplace de diaristas em Suzano (SP)</span>
+    <h1>Encontre uma diarista confiável em poucos minutos.</h1>
+    <p class="lead">
+      O Lux Diarista conecta clientes e profissionais de limpeza com um fluxo simples:
+      busca, agendamento, WhatsApp e avaliação em um só lugar.
+    </p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="/cadastro/cliente">Quero contratar</a>
+      <a class="button button-secondary" href="/cadastro/diarista">Quero trabalhar</a>
+    </div>
+    <div class="inline-note">
+      Login demo: cliente <strong>11987654321</strong>, diarista <strong>11990001111</strong>,
+      admin <strong>11999990000</strong>
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    <div class="metric-card">
+      <span class="metric-value"><%= stats.approvedDiaristas %></span>
+      <span class="metric-label">Diaristas ativas</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value"><%= stats.clients %></span>
+      <span class="metric-label">Clientes cadastrados</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value"><%= stats.bookings %></span>
+      <span class="metric-label">Serviços registrados</span>
+    </div>
+    <div class="metric-card accent">
+      <span class="metric-value"><%= stats.pendingDiaristas %></span>
+      <span class="metric-label">Cadastros aguardando aprovação</span>
+    </div>
+  </div>
+</section>
+
+<section class="section-grid">
+  <article class="info-card">
+    <h2>Para clientes</h2>
+    <p>Busque por bairro, veja preço, disponibilidade, avaliações e solicite o serviço.</p>
+  </article>
+  <article class="info-card">
+    <h2>Para diaristas</h2>
+    <p>Crie seu perfil, informe bairros atendidos e receba novos pedidos pela plataforma.</p>
+  </article>
+  <article class="info-card">
+    <h2>Para administração</h2>
+    <p>Acompanhe crescimento, aprove perfis e monitore agendamentos e avaliações.</p>
+  </article>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Perfis em destaque</span>
+      <h2>Diaristas prontas para atender</h2>
+    </div>
+    <a class="button button-secondary" href="/login">Explorar como cliente</a>
+  </div>
+
+  <div class="card-grid">
+    <% featuredDiaristas.forEach((diarista) => { %>
+      <article class="profile-card">
+        <img src="<%= diarista.photo %>" alt="Foto de <%= diarista.name %>" />
+        <div class="profile-content">
+          <div class="profile-topline">
+            <strong><%= diarista.name %></strong>
+            <span class="badge badge-info"><%= formatCurrency(diarista.price) %> / diária</span>
+          </div>
+          <p><%= diarista.about %></p>
+          <div class="tag-list">
+            <% diarista.neighborhoods.forEach((item) => { %>
+              <span class="tag"><%= item %></span>
+            <% }) %>
+          </div>
+          <div class="profile-footer">
+            <span>Avaliação: <strong><%= diarista.rating || "Novo perfil" %></strong></span>
+            <span><%= diarista.reviewsCount %> avaliações</span>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section-grid three-steps">
+  <article class="step-card">
+    <span>01</span>
+    <h3>Cadastro rápido</h3>
+    <p>Cliente e diarista conseguem entrar no fluxo com formulários objetivos.</p>
+  </article>
+  <article class="step-card">
+    <span>02</span>
+    <h3>Agendamento simples</h3>
+    <p>Data, horário, tipo de limpeza e mensagem complementar em um único pedido.</p>
+  </article>
+  <article class="step-card">
+    <span>03</span>
+    <h3>Confiança e retenção</h3>
+    <p>Avaliações e histórico ajudam a criar reputação e incentivar recompra.</p>
+  </article>
+</section>
+
+<%- include("partials/footer") %>

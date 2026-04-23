@@ -1,0 +1,142 @@
+<%- include("partials/header") %>
+
+<section class="dashboard-head">
+  <div>
+    <span class="eyebrow">Área do cliente</span>
+    <h1>Olá, <%= currentUser.name %></h1>
+    <p class="lead">Busque diaristas por região, compare perfis e agende a próxima limpeza.</p>
+  </div>
+  <div class="mini-panel">
+    <strong>Seu endereço</strong>
+    <p><%= currentUser.address %></p>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Buscar diaristas</h2>
+      <p>Filtre por cidade e bairro para ver quem está disponível.</p>
+    </div>
+  </div>
+
+  <form method="get" action="/cliente/dashboard" class="filter-bar">
+    <label>
+      Cidade
+      <input type="text" name="city" value="<%= filters.city %>" />
+    </label>
+    <label>
+      Bairro
+      <input type="text" name="neighborhood" value="<%= filters.neighborhood %>" />
+    </label>
+    <button class="button button-primary" type="submit">Filtrar</button>
+  </form>
+
+  <div class="card-grid">
+    <% if (!diaristas.length) { %>
+      <div class="empty-state">
+        Nenhuma diarista encontrada para o filtro informado.
+      </div>
+    <% } %>
+
+    <% diaristas.forEach((diarista) => { %>
+      <article class="profile-card compact">
+        <img src="<%= diarista.photo %>" alt="Foto de <%= diarista.name %>" />
+        <div class="profile-content">
+          <div class="profile-topline">
+            <strong><%= diarista.name %></strong>
+            <span class="badge badge-info"><%= formatCurrency(diarista.price) %></span>
+          </div>
+          <p><%= diarista.about %></p>
+          <div class="tag-list">
+            <% diarista.neighborhoods.forEach((item) => { %>
+              <span class="tag"><%= item %></span>
+            <% }) %>
+          </div>
+          <div class="profile-footer">
+            <span>Nota: <strong><%= diarista.rating || "Novo perfil" %></strong></span>
+            <a class="button button-secondary" href="/cliente/diarista/<%= diarista.id %>">
+              Ver perfil e agendar
+            </a>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Histórico de serviços</h2>
+      <p>Acompanhe pedidos, status e envie avaliações depois do atendimento.</p>
+    </div>
+  </div>
+
+  <div class="stack-list">
+    <% if (!bookings.length) { %>
+      <div class="empty-state">Você ainda não possui serviços agendados.</div>
+    <% } %>
+
+    <% bookings.forEach((booking) => { %>
+      <% const statusMeta = getStatusMeta(booking.status); %>
+      <article class="service-card">
+        <div class="service-card-top">
+          <div>
+            <strong><%= booking.serviceType %></strong>
+            <p>
+              <%= booking.diarista ? booking.diarista.name : "Diarista removida" %> •
+              <%= formatDate(booking.date) %> às <%= booking.time %>
+            </p>
+          </div>
+          <span class="badge badge-<%= statusMeta.tone %>"><%= statusMeta.label %></span>
+        </div>
+        <p><strong>Endereço:</strong> <%= booking.address %></p>
+        <% if (booking.notes) { %>
+          <p><strong>Observações:</strong> <%= booking.notes %></p>
+        <% } %>
+
+        <% if (booking.diarista) { %>
+          <a
+            class="text-link"
+            target="_blank"
+            rel="noreferrer"
+            href="https://wa.me/55<%= booking.diarista.phone %>?text=Ol%C3%A1%2C%20vi%20seu%20perfil%20na%20Lux%20Diarista."
+          >
+            Falar no WhatsApp
+          </a>
+        <% } %>
+
+        <% if (booking.status === 'completed' && !booking.review) { %>
+          <form method="post" action="/cliente/avaliacoes" class="review-form">
+            <input type="hidden" name="bookingId" value="<%= booking.id %>" />
+            <label>
+              Nota
+              <select name="rating" required>
+                <option value="5">5</option>
+                <option value="4">4</option>
+                <option value="3">3</option>
+                <option value="2">2</option>
+                <option value="1">1</option>
+              </select>
+            </label>
+            <label class="grow">
+              Comentário
+              <input type="text" name="comment" placeholder="Como foi o atendimento?" required />
+            </label>
+            <button class="button button-secondary" type="submit">Avaliar</button>
+          </form>
+        <% } %>
+
+        <% if (booking.review) { %>
+          <div class="review-box">
+            <strong>Sua avaliação:</strong> <%= booking.review.rating %>/5 •
+            <%= booking.review.comment %>
+          </div>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

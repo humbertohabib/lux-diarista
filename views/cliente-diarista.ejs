@@ -1,0 +1,101 @@
+<%- include("partials/header") %>
+
+<section class="detail-layout">
+  <article class="profile-card large">
+    <img src="<%= diarista.photo %>" alt="Foto de <%= diarista.name %>" />
+    <div class="profile-content">
+      <span class="eyebrow">Perfil da diarista</span>
+      <h1><%= diarista.name %></h1>
+      <p class="lead"><%= diarista.about %></p>
+      <div class="info-rows">
+        <div><strong>Cidade:</strong> <%= diarista.city %></div>
+        <div><strong>Diária:</strong> <%= formatCurrency(diarista.price) %></div>
+        <div><strong>Avaliação média:</strong> <%= diarista.rating || "Novo perfil" %></div>
+      </div>
+      <div class="tag-list">
+        <% diarista.neighborhoods.forEach((item) => { %>
+          <span class="tag"><%= item %></span>
+        <% }) %>
+      </div>
+      <a
+        class="button button-secondary"
+        target="_blank"
+        rel="noreferrer"
+        href="https://wa.me/55<%= diarista.phone %>?text=Ol%C3%A1%2C%20vi%20seu%20perfil%20na%20Lux%20Diarista%20e%20quero%20conversar."
+      >
+        Conversar no WhatsApp
+      </a>
+    </div>
+  </article>
+
+  <aside class="form-card">
+    <span class="eyebrow">Agendar serviço</span>
+    <h2>Enviar pedido</h2>
+    <form method="post" action="/cliente/agendamentos" class="form-grid">
+      <input type="hidden" name="diaristaId" value="<%= diarista.id %>" />
+      <label>
+        Data
+        <input type="date" name="date" required />
+      </label>
+      <label>
+        Horário
+        <input type="time" name="time" required />
+      </label>
+      <label>
+        Tipo de limpeza
+        <select name="serviceType" required>
+          <% serviceTypes.forEach((item) => { %>
+            <option value="<%= item %>"><%= item %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>
+        Endereço
+        <input type="text" name="address" value="<%= currentUser.address %>" required />
+      </label>
+      <label>
+        Observações
+        <textarea name="notes" rows="4" placeholder="Ex.: foco em cozinha, pets em casa, etc."></textarea>
+      </label>
+      <button class="button button-primary" type="submit">Solicitar serviço</button>
+    </form>
+
+    <div class="availability-box">
+      <strong>Disponibilidade informada</strong>
+      <% if (!diarista.availability.length) { %>
+        <p>A diarista ainda não cadastrou horários disponíveis.</p>
+      <% } %>
+      <% diarista.availability.forEach((slot) => { %>
+        <div class="availability-item">
+          <span><%= formatDate(slot.date) %></span>
+          <span><%= slot.period %></span>
+        </div>
+      <% }) %>
+    </div>
+  </aside>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Avaliações</h2>
+      <p>Histórico público do atendimento desta diarista.</p>
+    </div>
+  </div>
+
+  <div class="stack-list">
+    <% if (!diarista.reviews.length) { %>
+      <div class="empty-state">Essa diarista ainda não recebeu avaliações.</div>
+    <% } %>
+
+    <% diarista.reviews.forEach((review) => { %>
+      <article class="review-box">
+        <strong><%= review.client ? review.client.name : "Cliente" %></strong>
+        <p><%= review.rating %>/5 • <%= review.comment %></p>
+        <small>Registrada em <%= formatDateTime(review.createdAt) %></small>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

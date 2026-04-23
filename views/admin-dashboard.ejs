@@ -1,0 +1,147 @@
+<%- include("partials/header") %>
+
+<section class="dashboard-head">
+  <div>
+    <span class="eyebrow">Painel administrativo</span>
+    <h1>Controle operacional do MVP</h1>
+    <p class="lead">Acompanhe crescimento, aprovações, usuários e qualidade do serviço.</p>
+  </div>
+  <div class="hero-panel compact">
+    <div class="metric-card">
+      <span class="metric-value"><%= snapshot.stats.approvedDiaristas %></span>
+      <span class="metric-label">Diaristas ativas</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value"><%= snapshot.stats.clients %></span>
+      <span class="metric-label">Clientes</span>
+    </div>
+    <div class="metric-card accent">
+      <span class="metric-value"><%= snapshot.stats.bookings %></span>
+      <span class="metric-label">Serviços</span>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Aprovação de diaristas</h2>
+      <p>Publique ou recuse perfis antes de liberar a vitrine.</p>
+    </div>
+  </div>
+
+  <div class="table-like">
+    <% snapshot.diaristas.forEach((diarista) => { %>
+      <article class="admin-row">
+        <div>
+          <strong><%= diarista.name %></strong>
+          <p><%= diarista.city %> • <%= diarista.neighborhoods.join(", ") %></p>
+          <p><%= formatCurrency(diarista.price) %> • nota <%= diarista.rating || "sem avaliações" %></p>
+        </div>
+        <div class="action-row">
+          <span class="badge badge-<%= diarista.approved ? 'success' : 'warning' %>">
+            <%= diarista.approved ? "Aprovado" : "Pendente" %>
+          </span>
+          <form method="post" action="/admin/diaristas/<%= diarista.id %>/aprovacao">
+            <input
+              type="hidden"
+              name="action"
+              value="<%= diarista.approved ? 'reject' : 'approve' %>"
+            />
+            <button class="button button-secondary" type="submit">
+              <%= diarista.approved ? "Mover para pendente" : "Aprovar" %>
+            </button>
+          </form>
+          <form method="post" action="/admin/usuarios/diarista/<%= diarista.id %>/bloqueio">
+            <button class="button button-secondary" type="submit">
+              <%= diarista.blocked ? "Desbloquear" : "Bloquear" %>
+            </button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Clientes</h2>
+      <p>Gestão rápida para suporte operacional.</p>
+    </div>
+  </div>
+
+  <div class="table-like">
+    <% snapshot.clients.forEach((client) => { %>
+      <article class="admin-row">
+        <div>
+          <strong><%= client.name %></strong>
+          <p><%= client.phone %> • <%= client.address %></p>
+        </div>
+        <form method="post" action="/admin/usuarios/client/<%= client.id %>/bloqueio">
+          <button class="button button-secondary" type="submit">
+            <%= client.blocked ? "Desbloquear" : "Bloquear" %>
+          </button>
+        </form>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Serviços agendados</h2>
+      <p>Visão completa da operação da plataforma.</p>
+    </div>
+  </div>
+
+  <div class="stack-list">
+    <% snapshot.bookings.forEach((booking) => { %>
+      <% const statusMeta = getStatusMeta(booking.status); %>
+      <article class="service-card">
+        <div class="service-card-top">
+          <div>
+            <strong><%= booking.serviceType %></strong>
+            <p>
+              <%= booking.client ? booking.client.name : "Cliente" %> com
+              <%= booking.diarista ? booking.diarista.name : "Diarista" %>
+            </p>
+          </div>
+          <span class="badge badge-<%= statusMeta.tone %>"><%= statusMeta.label %></span>
+        </div>
+        <p><strong>Quando:</strong> <%= formatDate(booking.date) %> às <%= booking.time %></p>
+        <p><strong>Endereço:</strong> <%= booking.address %></p>
+        <small>Criado em <%= formatDateTime(booking.createdAt) %></small>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Avaliações</h2>
+      <p>Sinal de qualidade para retenção e reputação.</p>
+    </div>
+  </div>
+
+  <div class="stack-list">
+    <% if (!snapshot.reviews.length) { %>
+      <div class="empty-state">Ainda não há avaliações registradas.</div>
+    <% } %>
+
+    <% snapshot.reviews.forEach((review) => { %>
+      <article class="review-box">
+        <strong>
+          <%= review.client ? review.client.name : "Cliente" %> avaliou
+          <%= review.diarista ? review.diarista.name : "Diarista" %>
+        </strong>
+        <p><%= review.rating %>/5 • <%= review.comment %></p>
+        <small><%= formatDateTime(review.createdAt) %></small>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

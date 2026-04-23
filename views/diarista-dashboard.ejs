@@ -1,0 +1,129 @@
+<%- include("partials/header") %>
+
+<section class="dashboard-head">
+  <div>
+    <span class="eyebrow">Área da diarista</span>
+    <h1><%= diarista.name %></h1>
+    <p class="lead"><%= diarista.about %></p>
+  </div>
+  <div class="mini-panel">
+    <strong>Status do perfil</strong>
+    <p>
+      <% if (diarista.approved) { %>
+        <span class="badge badge-success">Aprovado</span>
+      <% } else { %>
+        <span class="badge badge-warning">Aguardando aprovação</span>
+      <% } %>
+    </p>
+    <p><strong>Diária:</strong> <%= formatCurrency(diarista.price) %></p>
+  </div>
+</section>
+
+<section class="section-grid">
+  <article class="info-card">
+    <h2>Bairros atendidos</h2>
+    <div class="tag-list">
+      <% diarista.neighborhoods.forEach((item) => { %>
+        <span class="tag"><%= item %></span>
+      <% }) %>
+    </div>
+  </article>
+  <article class="info-card">
+    <h2>Avaliação média</h2>
+    <p class="kpi"><%= diarista.rating || "Novo perfil" %></p>
+  </article>
+  <article class="info-card">
+    <h2>Pedidos recebidos</h2>
+    <p class="kpi"><%= bookings.length %></p>
+  </article>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Disponibilidade</h2>
+      <p>Cadastre datas e períodos para orientar novos pedidos.</p>
+    </div>
+  </div>
+
+  <form method="post" action="/diarista/disponibilidade" class="filter-bar">
+    <label>
+      Data
+      <input type="date" name="date" required />
+    </label>
+    <label>
+      Período
+      <select name="period" required>
+        <option value="Manhã">Manhã</option>
+        <option value="Tarde">Tarde</option>
+        <option value="Noite">Noite</option>
+        <option value="Dia todo">Dia todo</option>
+      </select>
+    </label>
+    <button class="button button-primary" type="submit">Adicionar</button>
+  </form>
+
+  <div class="tag-list">
+    <% diarista.availability.forEach((slot) => { %>
+      <span class="tag"><%= formatDate(slot.date) %> • <%= slot.period %></span>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Pedidos e histórico</h2>
+      <p>Aceite, recuse ou conclua serviços solicitados.</p>
+    </div>
+  </div>
+
+  <div class="stack-list">
+    <% if (!bookings.length) { %>
+      <div class="empty-state">Nenhum pedido recebido até agora.</div>
+    <% } %>
+
+    <% bookings.forEach((booking) => { %>
+      <% const statusMeta = getStatusMeta(booking.status); %>
+      <article class="service-card">
+        <div class="service-card-top">
+          <div>
+            <strong><%= booking.serviceType %></strong>
+            <p>
+              <%= booking.client ? booking.client.name : "Cliente" %> •
+              <%= formatDate(booking.date) %> às <%= booking.time %>
+            </p>
+          </div>
+          <span class="badge badge-<%= statusMeta.tone %>"><%= statusMeta.label %></span>
+        </div>
+
+        <p><strong>Endereço:</strong> <%= booking.address %></p>
+        <% if (booking.notes) { %>
+          <p><strong>Observações:</strong> <%= booking.notes %></p>
+        <% } %>
+
+        <div class="action-row">
+          <% if (booking.status === 'pending') { %>
+            <form method="post" action="/diarista/pedidos/<%= booking.id %>/status">
+              <input type="hidden" name="status" value="accepted" />
+              <button class="button button-primary" type="submit">Aceitar</button>
+            </form>
+            <form method="post" action="/diarista/pedidos/<%= booking.id %>/status">
+              <input type="hidden" name="status" value="rejected" />
+              <button class="button button-secondary" type="submit">Recusar</button>
+            </form>
+          <% } %>
+
+          <% if (booking.status === 'accepted') { %>
+            <form method="post" action="/diarista/pedidos/<%= booking.id %>/status">
+              <input type="hidden" name="status" value="completed" />
+              <button class="button button-primary" type="submit">Marcar como concluído</button>
+            </form>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

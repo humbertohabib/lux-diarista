@@ -1,0 +1,33 @@
+<%- include("partials/header") %>
+
+<section class="form-card large">
+  <span class="eyebrow">Área do cliente</span>
+  <h1>Cadastro de cliente</h1>
+  <p class="lead">Preencha os dados básicos para começar a buscar diaristas disponíveis.</p>
+
+  <form method="post" action="/cadastro/cliente" class="form-grid two-columns">
+    <label>
+      Nome completo
+      <input type="text" name="name" required />
+    </label>
+    <label>
+      Telefone
+      <input type="tel" name="phone" required />
+    </label>
+    <label>
+      Cidade
+      <input type="text" name="city" value="Suzano" required />
+    </label>
+    <label>
+      Bairro
+      <input type="text" name="neighborhood" required />
+    </label>
+    <label class="full-width">
+      Endereço completo
+      <input type="text" name="address" required />
+    </label>
+    <button class="button button-primary full-width" type="submit">Criar conta</button>
+  </form>
+</section>
+
+<%- include("partials/footer") %>

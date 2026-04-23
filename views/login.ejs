@@ -1,0 +1,39 @@
+<%- include("partials/header") %>
+
+<section class="auth-grid">
+  <div class="form-card">
+    <span class="eyebrow">Login simples</span>
+    <h1>Acesse sua área</h1>
+    <form method="post" action="/login" class="form-grid">
+      <label>
+        Perfil
+        <select name="role" required>
+          <option value="client">Cliente</option>
+          <option value="diarista">Diarista</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </label>
+      <label>
+        Telefone
+        <input type="tel" name="phone" placeholder="(11) 99999-9999" required />
+      </label>
+      <button class="button button-primary" type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <aside class="side-card">
+    <h2>Acessos de demonstração</h2>
+    <ul class="plain-list">
+      <li>Cliente: <strong><%= demoUsers.client %></strong></li>
+      <li>Diarista: <strong><%= demoUsers.diarista %></strong></li>
+      <li>Admin: <strong><%= demoUsers.admin %></strong></li>
+    </ul>
+    <p>O MVP não exige senha nesta primeira versão para facilitar testes e validação.</p>
+    <div class="cta-stack">
+      <a class="button button-secondary" href="/cadastro/cliente">Cadastrar cliente</a>
+      <a class="button button-secondary" href="/cadastro/diarista">Cadastrar diarista</a>
+    </div>
+  </aside>
+</section>
+
+<%- include("partials/footer") %>
